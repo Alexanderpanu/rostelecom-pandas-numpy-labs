@@ -1,0 +1,96 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyNobitgqyIm8p8UdCkmWMlV",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/Alexanderpanu/rostelecom-pandas-numpy-labs/blob/%D0%9B%D0%B0%D0%B1%D0%BE%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%BD%D1%8B%D0%B5-1.1%3B2-%3B%D0%9F%D0%B0%D0%BD%D1%8E%D0%BA%D0%BE%D0%B2-%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80-%3B%D0%98%D0%9F%D0%98%D0%A2-1520441-3-%D0%BA%D1%83%D1%80%D1%81/Untitled3.4ipynb\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": 12,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "v0yWJQlxkYVI",
+        "outputId": "ab621594-2962-4468-ead8-d597c9bfeb1d"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Parquet (snappy): размер = 4.01 МБ | запись = 0.1533 с | чтение = 0.0986 с\n",
+            "Parquet (gzip): размер = 2.69 МБ | запись = 2.6459 с | чтение = 0.1243 с\n",
+            "Parquet (brotli): размер = 2.15 МБ | запись = 1.2066 с | чтение = 0.1624 с\n",
+            "\n",
+            "CSV без сжатия: 10.87 МБ vs Parquet (snappy): 4.01 МБ\n",
+            "Время чтения только 2 столбцов из Parquet: 0.0240 сек\n",
+            "\n",
+            "Типы данных после чтения Parquet (все типы сохранились):\n",
+            "id                     int64\n",
+            "name                  object\n",
+            "age                    int64\n",
+            "salary               float64\n",
+            "department            object\n",
+            "hiredate      datetime64[ns]\n",
+            "is_active               bool\n",
+            "dtype: object\n"
+          ]
+        }
+      ],
+      "source": [
+        "\n",
+        "compressions = ['snappy', 'gzip', 'brotli']\n",
+        "parquet_stats = {}\n",
+        "\n",
+        "for comp in compressions:\n",
+        "    fname = f'data_{comp}.parquet'\n",
+        "    t0 = time.time()\n",
+        "    df.to_parquet(fname, compression=comp, index=False)\n",
+        "    t_write = time.time() - t0\n",
+        "\n",
+        "    t0 = time.time()\n",
+        "    df_pq = pd.read_parquet(fname)\n",
+        "    t_read = time.time() - t0\n",
+        "\n",
+        "    size_mb = os.path.getsize(fname) / (1024 * 1024)\n",
+        "    parquet_stats[comp] = (size_mb, t_write, t_read)\n",
+        "    print(f\"Parquet ({comp}): размер = {size_mb:.2f} МБ | запись = {t_write:.4f} с | чтение = {t_read:.4f} с\")\n",
+        "\n",
+        "print(f\"\\nCSV без сжатия: {size_no_idx:.2f} МБ vs Parquet (snappy): {parquet_stats['snappy'][0]:.2f} МБ\")\n",
+        "\n",
+        "t0 = time.time()\n",
+        "df_pq_subset = pd.read_parquet('data_snappy.parquet', columns=['id', 'salary'])\n",
+        "t_pq_subset = time.time() - t0\n",
+        "print(f\"Время чтения только 2 столбцов из Parquet: {t_pq_subset:.4f} сек\")\n",
+        "\n",
+        "print(\"\\nТипы данных после чтения Parquet (все типы сохранились):\")\n",
+        "print(df_pq.dtypes)\n",
+        "\n",
+        "\n"
+      ]
+    }
+  ]
+}
